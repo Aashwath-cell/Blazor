@@ -1,0 +1,38 @@
+@using EventEase.Services
+@inject AttendanceService AttendanceService
+@implements IDisposable
+
+<h3>Attendees</h3>
+@if (!AttendanceService.GetAttendees().Any())
+{
+ <p>No attendees yet.</p>
+}
+else
+{
+ <ul>
+ @foreach (var a in AttendanceService.GetAttendees())
+ {
+ <li>@a.Name (@a.Email) - @a.RegisteredAt.ToLocalTime() <button @onclick="() => Unregister(a.Email)">Unregister</button></li>
+ }
+ </ul>
+}
+
+@code {
+ protected override void OnInitialized()
+ {
+ AttendanceService.AttendeesChanged += OnAttendeesChanged;
+ }
+
+ private void OnAttendeesChanged() => InvokeAsync(StateHasChanged);
+
+ private void Unregister(string? email)
+ {
+ if (email == null) return;
+ AttendanceService.Unregister(email);
+ }
+
+ public void Dispose()
+ {
+ AttendanceService.AttendeesChanged -= OnAttendeesChanged;
+ }
+}

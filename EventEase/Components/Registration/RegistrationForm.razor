@@ -1,0 +1,47 @@
+@using EventEase.Models
+@using EventEase.Services
+@inject AttendanceService AttendanceService
+@inject UserSessionService UserSessionService
+
+<EditForm Model="registration" OnValidSubmit="HandleValidSubmit">
+ <DataAnnotationsValidator />
+ <ValidationSummary />
+
+ <div>
+ <label>Name</label>
+ <InputText @bind-Value="registration.Name" />
+ <ValidationMessage For="() => registration.Name" />
+ </div>
+
+ <div>
+ <label>Email</label>
+ <InputText @bind-Value="registration.Email" />
+ <ValidationMessage For="() => registration.Email" />
+ </div>
+
+ <button type="submit">Register</button>
+
+ @if (!string.IsNullOrEmpty(message))
+ {
+ <p>@message</p>
+ }
+</EditForm>
+
+@code {
+ private RegistrationModel registration = new();
+ private string? message;
+
+ private void HandleValidSubmit()
+ {
+ if (AttendanceService.Register(registration))
+ {
+ UserSessionService.StartSession(registration);
+ message = "Registration successful.";
+ registration = new RegistrationModel();
+ }
+ else
+ {
+ message = "This email is already registered.";
+ }
+ }
+}
