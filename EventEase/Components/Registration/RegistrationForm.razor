@@ -3,7 +3,9 @@
 @inject AttendanceService AttendanceService
 @inject UserSessionService UserSessionService
 
-<EditForm Model="registration" OnValidSubmit="HandleValidSubmit">
+@implements IDisposable
+
+<EditForm EditContext="editContext" OnValidSubmit="HandleValidSubmit">
  <DataAnnotationsValidator />
  <ValidationSummary />
 
@@ -29,19 +31,39 @@
 
 @code {
  private RegistrationModel registration = new();
+ private EditContext? editContext;
  private string? message;
+
+ protected override void OnInitialized()
+ {
+ editContext = new EditContext(registration);
+ }
 
  private void HandleValidSubmit()
  {
+ if (registration.Email == null)
+ {
+ message = "Email is required.";
+ return;
+ }
+
  if (AttendanceService.Register(registration))
  {
  UserSessionService.StartSession(registration);
  message = "Registration successful.";
+ // Reset the form and validation state
  registration = new RegistrationModel();
+ editContext = new EditContext(registration);
+ InvokeAsync(StateHasChanged);
  }
  else
  {
  message = "This email is already registered.";
  }
+ }
+
+ public void Dispose()
+ {
+ // no unmanaged resources but keep pattern for future
  }
 }
